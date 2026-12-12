@@ -2,7 +2,7 @@ import PropTypes from "prop-types";
 
 export default function CourseTag({ courseName, color }) {
   return (
-    <span className="course-tag" style={{ backgroundColor: color }}>
+    <span className="course-tag" style={{ "--course-color": color }}>
       {courseName}
     </span>
   );

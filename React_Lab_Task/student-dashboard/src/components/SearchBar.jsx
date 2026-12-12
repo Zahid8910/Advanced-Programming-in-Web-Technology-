@@ -1,20 +1,20 @@
-import PropTypes from "prop-types";
+"use client";
 
-export default function SearchBar({ searchQuery, onSearchChange }) {
+import { useContext } from "react";
+import { StudentContext } from "../context/StudentContext";
+
+export default function SearchBar() {
+  const { searchQuery, setSearchQuery } = useContext(StudentContext);
+
   return (
     <label className="search-control">
       <span>Search students</span>
       <input
         type="search"
         value={searchQuery}
-        onChange={(event) => onSearchChange(event.target.value)}
+        onChange={(event) => setSearchQuery(event.target.value)}
         placeholder="Search by name or major"
       />
     </label>
   );
 }
-
-SearchBar.propTypes = {
-  searchQuery: PropTypes.string.isRequired,
-  onSearchChange: PropTypes.func.isRequired,
-};

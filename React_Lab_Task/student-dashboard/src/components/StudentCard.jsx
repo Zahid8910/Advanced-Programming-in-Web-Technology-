@@ -1,4 +1,8 @@
+"use client";
+
+import { useContext } from "react";
 import PropTypes from "prop-types";
+import { StudentContext } from "../context/StudentContext";
 import CourseTag from "./CourseTag";
 import StatBadge from "./StatBadge";
 
@@ -10,9 +14,11 @@ export default function StudentCard({
   major,
   credits,
   courses,
-  isFavorite,
-  onToggleFavorite,
 }) {
+  const { favoriteIds, toggleFavorite, removeStudent } =
+    useContext(StudentContext);
+  const isFavorite = favoriteIds.includes(id);
+
   return (
     <article className="student-card">
       <div className="student-card-header">
@@ -23,18 +29,28 @@ export default function StudentCard({
           <h3>{name}</h3>
           <p>Student ID: {id}</p>
         </div>
-        <button
-          className={`favorite-button${isFavorite ? " is-favorite" : ""}`}
-          type="button"
-          aria-pressed={isFavorite}
-          aria-label={`${isFavorite ? "Remove" : "Add"} ${name} ${
-            isFavorite ? "from" : "to"
-          } favorites`}
-          onClick={() => onToggleFavorite(id)}
-        >
-          <span aria-hidden="true">{isFavorite ? "★" : "☆"}</span>
-          <span>{isFavorite ? "Favorited" : "Favorite"}</span>
-        </button>
+        <div className="student-card-actions">
+          <button
+            className={`favorite-button${isFavorite ? " is-favorite" : ""}`}
+            type="button"
+            aria-pressed={isFavorite}
+            aria-label={`${isFavorite ? "Remove" : "Add"} ${name} ${
+              isFavorite ? "from" : "to"
+            } favorites`}
+            onClick={() => toggleFavorite(id)}
+          >
+            <span aria-hidden="true">{isFavorite ? "★" : "☆"}</span>
+            <span>{isFavorite ? "Favorited" : "Favorite"}</span>
+          </button>
+          <button
+            className="remove-button"
+            type="button"
+            aria-label={`Remove ${name} from students`}
+            onClick={() => removeStudent(id)}
+          >
+            Remove
+          </button>
+        </div>
       </div>
       <p className="student-major">{major}</p>
       <div className="student-stats">
@@ -68,6 +84,4 @@ StudentCard.propTypes = {
       color: PropTypes.string.isRequired,
     }),
   ).isRequired,
-  isFavorite: PropTypes.bool.isRequired,
-  onToggleFavorite: PropTypes.func.isRequired,
 };

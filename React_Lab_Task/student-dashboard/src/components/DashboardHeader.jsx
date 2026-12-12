@@ -1,6 +1,14 @@
-import PropTypes from "prop-types";
+"use client";
 
-export default function DashboardHeader({ title, tagline, favoriteCount }) {
+import { useContext } from "react";
+import PropTypes from "prop-types";
+import { StudentContext } from "../context/StudentContext";
+import { ThemeContext } from "../context/ThemeContext";
+
+export default function DashboardHeader({ title, tagline }) {
+  const { favoriteIds } = useContext(StudentContext);
+  const { theme, toggleTheme } = useContext(ThemeContext);
+
   return (
     <header className="dashboard-header">
       <div className="header-inner">
@@ -18,8 +26,17 @@ export default function DashboardHeader({ title, tagline, favoriteCount }) {
           <a href="#students">Students</a>
           <a href="#courses">Courses</a>
           <span className="favorite-count" aria-live="polite">
-            Favorites: <strong>{favoriteCount}</strong>
+            Favorites: <strong>{favoriteIds.length}</strong>
           </span>
+          <button
+            className="theme-toggle"
+            type="button"
+            aria-label={`Switch to ${theme === "light" ? "dark" : "light"} theme`}
+            aria-pressed={theme === "dark"}
+            onClick={toggleTheme}
+          >
+            {theme === "light" ? "Dark mode" : "Light mode"}
+          </button>
         </nav>
       </div>
     </header>
@@ -29,5 +46,4 @@ export default function DashboardHeader({ title, tagline, favoriteCount }) {
 DashboardHeader.propTypes = {
   title: PropTypes.string.isRequired,
   tagline: PropTypes.string.isRequired,
-  favoriteCount: PropTypes.number.isRequired,
 };

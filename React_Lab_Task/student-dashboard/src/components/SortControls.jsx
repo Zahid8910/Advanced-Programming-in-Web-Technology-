@@ -1,12 +1,17 @@
-import PropTypes from "prop-types";
+"use client";
 
-export default function SortControls({ sortOption, onSortChange }) {
+import { useContext } from "react";
+import { StudentContext } from "../context/StudentContext";
+
+export default function SortControls() {
+  const { sortOption, setSortOption } = useContext(StudentContext);
+
   return (
     <label className="sort-control">
       <span>Sort students</span>
       <select
         value={sortOption}
-        onChange={(event) => onSortChange(event.target.value)}
+        onChange={(event) => setSortOption(event.target.value)}
       >
         <option value="default">Default order</option>
         <option value="name">Name A-Z</option>
@@ -15,8 +20,3 @@ export default function SortControls({ sortOption, onSortChange }) {
     </label>
   );
 }
-
-SortControls.propTypes = {
-  sortOption: PropTypes.oneOf(["default", "name", "gpa"]).isRequired,
-  onSortChange: PropTypes.func.isRequired,
-};

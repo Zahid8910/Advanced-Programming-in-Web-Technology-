@@ -1,23 +1,27 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useContext, useEffect, useState } from "react";
 import DashboardHeader from "../components/DashboardHeader";
+import AddStudentForm from "../components/AddStudentForm";
 import SearchBar from "../components/SearchBar";
 import SortControls from "../components/SortControls";
 import StatBadge from "../components/StatBadge";
 import StudentCard from "../components/StudentCard";
-import { courseCatalog, students as studentRecords } from "../data/students";
+import { StudentContext } from "../context/StudentContext";
+import { courseCatalog } from "../data/students";
 
 export default function Home() {
-  const [students, setStudents] = useState([]);
+  const {
+    students,
+    searchQuery,
+    setSearchQuery,
+    sortOption,
+    setSortOption,
+  } = useContext(StudentContext);
   const [isLoading, setIsLoading] = useState(true);
-  const [searchQuery, setSearchQuery] = useState("");
-  const [sortOption, setSortOption] = useState("default");
-  const [favoriteIds, setFavoriteIds] = useState([]);
 
   useEffect(() => {
     const timeoutId = setTimeout(() => {
-      setStudents(studentRecords);
       setIsLoading(false);
     }, 1500);
 
@@ -48,14 +52,6 @@ export default function Home() {
     document.title = `Dashboard - ${displayedStudents.length} ${studentLabel}`;
   }, [displayedStudents.length]);
 
-  function toggleFavorite(studentId) {
-    setFavoriteIds((currentFavoriteIds) =>
-      currentFavoriteIds.includes(studentId)
-        ? currentFavoriteIds.filter((id) => id !== studentId)
-        : [...currentFavoriteIds, studentId],
-    );
-  }
-
   const overviewStats = [
     { label: "Students enrolled", value: students.length },
     { label: "Courses offered", value: courseCatalog.length },
@@ -67,7 +63,6 @@ export default function Home() {
       <DashboardHeader
         title="Student Dashboard"
         tagline="A clear view of student progress and course enrollment."
-        favoriteCount={favoriteIds.length}
       />
       <main className="dashboard-main">
         <section
@@ -93,6 +88,8 @@ export default function Home() {
           </div>
         </section>
 
+        <AddStudentForm />
+
         <section
           className="students-section"
           id="students"
@@ -115,8 +112,8 @@ export default function Home() {
             </p>
           </div>
           <div className="student-tools">
-            <SearchBar searchQuery={searchQuery} onSearchChange={setSearchQuery} />
-            <SortControls sortOption={sortOption} onSortChange={setSortOption} />
+            <SearchBar />
+            <SortControls />
           </div>
           <h3 className="course-list-heading" id="courses">
             Enrolled courses
@@ -129,12 +126,7 @@ export default function Home() {
           ) : displayedStudents.length > 0 ? (
             <div className="student-grid">
               {displayedStudents.map((student) => (
-                <StudentCard
-                  key={student.id}
-                  {...student}
-                  isFavorite={favoriteIds.includes(student.id)}
-                  onToggleFavorite={toggleFavorite}
-                />
+                <StudentCard key={student.id} {...student} />
               ))}
             </div>
           ) : (
